@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SignalMetria — Semiconductor Regulatory &amp; Disclosure Revision Stream</title>
+  <meta name="description" content="Append-only event-revision dataset linking U.S. BIS export controls to semiconductor issuer charges, reversals, and guidance assumptions with primary filing citations." />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-dark: #0b1120;
+      --bg-card-dark: #111827;
+      --ink: #0f172a;
+      --ink-2: #334155;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --border-dark: #1e293b;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: #eef2ff;
+      --green: #059669;
+      --green-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --sans: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+    /* Nav */
+    .nav {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-weight: 700; font-size: 16px; }
+    .brand-mark {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: linear-gradient(135deg, #4f46e5, #0f172a);
+      color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 700; letter-spacing: 0.4px;
+    }
+    .nav-links { display: flex; align-items: center; gap: 24px; }
+    .nav-links a { text-decoration: none; color: var(--ink-2); font-size: 14px; font-weight: 500; }
+    .nav-links a:hover { color: var(--accent); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 18px; border-radius: 8px; font-size: 14px; font-weight: 600;
+      text-decoration: none; border: 1px solid transparent; cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary { background: #fff; color: var(--ink); border-color: var(--border); }
+    .btn-secondary:hover { background: var(--bg-subtle); }
+    .btn-sm { padding: 7px 14px; font-size: 13px; }
+
+    /* Hero */
+    .hero {
+      padding: 68px 0 60px;
+      background: radial-gradient(circle at 80% 10%, #eef2ff 0%, #ffffff 55%);
+      border-bottom: 1px solid var(--border);
+    }
+    .hero-grid {
+      display: grid; grid-template-columns: 1.05fr 1fr; gap: 44px; align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 12px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent);
+      font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+    .hero h1 {
+      margin: 0 0 18px;
+      font-size: clamp(32px, 4.2vw, 46px);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      font-weight: 800;
+    }
+    .hero-lead {
+      margin: 0 0 26px;
+      font-size: 16.5px; color: var(--ink-2); line-height: 1.65;
+    }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .hero-meta {
+      margin-top: 22px; font-size: 12.5px; color: var(--muted);
+      display: flex; gap: 16px; flex-wrap: wrap;
+    }
+
+    /* Interactive PIT Terminal */
+    .terminal {
+      background: var(--bg-dark);
+      color: #e2e8f0;
+      border-radius: 14px;
+      border: 1px solid var(--border-dark);
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.16);
+      overflow: hidden;
+    }
+    .term-head {
+      padding: 12px 16px;
+      background: #111827;
+      border-bottom: 1px solid var(--border-dark);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .term-title { font-size: 12px; color: #94a3b8; font-weight: 600; }
+    .term-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .term-pill {
+      background: #1e293b; color: #cbd5e1; border: 1px solid #334155;
+      border-radius: 6px; padding: 4px 9px; font-size: 11.5px; font-family: var(--mono);
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .term-pill:hover { border-color: #818cf8; color: #fff; }
+    .term-pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .term-url {
+      padding: 8px 16px;
+      background: #0f172a;
+      border-bottom: 1px solid var(--border-dark);
+      font-size: 12px; color: #a5b4fc;
+      overflow-x: auto; white-space: nowrap;
+    }
+    .term-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+    .snap-card {
+      background: #111827; border: 1px solid #1e293b; border-radius: 9px; padding: 11px 13px;
+    }
+    .snap-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .snap-id { font-size: 11.5px; font-weight: 700; color: #a5b4fc; }
+    .snap-badge {
+      font-size: 10.5px; padding: 2px 7px; border-radius: 999px; font-weight: 600; font-family: var(--mono);
+    }
+    .sb-green { background: rgba(16, 185, 129, 0.16); color: #34d399; }
+    .sb-amber { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+    .sb-slate { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; }
+    .snap-val { font-size: 14px; font-weight: 700; color: #f8fafc; margin: 5px 0 3px; }
+    .snap-note { font-size: 12px; color: #94a3b8; }
+    .snap-lock {
+      margin-top: 6px; font-size: 11.5px; color: #fbbf24;
+      background: rgba(245, 158, 11, 0.08); border: 1px dashed rgba(245, 158, 11, 0.35);
+      border-radius: 6px; padding: 4px 8px;
+    }
+
+    /* Metrics Strip */
+    .metrics { background: var(--bg-subtle); border-bottom: 1px solid var(--border); padding: 26px 0; }
+    .metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+    .metric-val { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); }
+    .metric-lbl { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+
+    /* Sections */
+    .section { padding: 68px 0; border-bottom: 1px solid var(--border); }
+    .section-subtle { background: var(--bg-subtle); }
+    .sec-eyebrow {
+      font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 8px;
+    }
+    .sec-title { margin: 0 0 12px; font-size: 28px; font-weight: 800; letter-spacing: -0.025em; }
+    .sec-lead { margin: 0 0 32px; color: var(--ink-2); max-width: 720px; font-size: 15.5px; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
+
+    .card {
+      background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 22px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .card h3 { margin: 0 0 8px; font-size: 16.5px; font-weight: 700; }
+    .card p { margin: 0; font-size: 14px; color: var(--ink-2); }
+
+    .tag {
+      display: inline-block; padding: 3px 9px; border-radius: 6px; font-size: 11.5px; font-weight: 600;
+      margin: 0 6px 6px 0; background: var(--bg-subtle); color: var(--ink-2); border: 1px solid var(--border);
+    }
+    .tag-indigo { background: var(--accent-soft); color: var(--accent); border-color: #c7d2fe; }
+    .tag-green { background: var(--green-soft); color: var(--green); border-color: #a7f3d0; }
+
+    /* Example Table */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: #fff; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th {
+      text-align: left; padding: 12px 14px; background: var(--bg-subtle);
+      color: var(--ink-2); font-size: 12px; font-weight: 700; border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td { padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+
+    /* Compliance Box */
+    .check-list { list-style: none; padding: 0; margin: 14px 0 0; display: flex; flex-direction: column; gap: 10px; }
+    .check-list li { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--ink-2); }
+    .check-icon { color: var(--green); font-weight: 800; flex-shrink: 0; }
+
+    /* Pilot CTA */
+    .cta-box {
+      background: var(--bg-dark); color: #f8fafc; border-radius: 16px;
+      padding: 40px 36px; display: grid; grid-template-columns: 1.3fr 1fr; gap: 32px; align-items: center;
+    }
+    .cta-box h2 { margin: 0 0 12px; font-size: 28px; letter-spacing: -0.02em; }
+    .cta-box p { margin: 0 0 20px; color: #cbd5e1; font-size: 15px; }
+    .cta-price-card {
+      background: #111827; border: 1px solid #1e293b; border-radius: 12px; padding: 22px;
+    }
+    .price-num { font-size: 32px; font-weight: 800; color: #fff; }
+    .price-sub { font-size: 13px; color: #94a3b8; margin-bottom: 14px; }
+
+    /* Footer */
+    footer { padding: 32px 0; font-size: 13px; color: var(--muted); }
+    .footer-inner { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: center; }
+    footer a { color: var(--ink-2); text-decoration: none; }
+    footer a:hover { color: var(--accent); }
+
+    @media (max-width: 900px) {
+      .hero-grid, .grid-3, .grid-2, .metrics-grid, .cta-box { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="#">
+        <span class="brand-mark">SM</span>
+        <span>SignalMetria</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#differentiation">Architecture</a>
+        <a href="#coverage">Coverage</a>
+        <a href="#delivery">Schema &amp; Compliance</a>
+        <a href="#pilot">4-Week Pilot</a>
+      </nav>
+      <a class="btn btn-primary btn-sm" href="mailto:huijia@signalmetria.com?subject=SignalMetria%20Sample%20Pack%20%26%20Pilot%20Inquiry">Request Sample</a>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="eyebrow">Semiconductor Regulatory &amp; Disclosure Event Stream</div>
+        <h1>Regulatory shocks &amp; issuer disclosure revisions—tracked with primary-source lineage.</h1>
+        <p class="hero-lead">
+          SignalMetria structures U.S. BIS export controls and semiconductor issuer disclosures as an
+          <strong>append-only event-revision dataset</strong> with historical replay by public disclosure date—linking
+          rule lifecycles to inventory charges, reversals, and China guidance assumptions with exact filing citations.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="mailto:huijia@signalmetria.com?subject=SignalMetria%20Sample%20Pack%20%26%20Data%20Dictionary%20Request">Request Sample Pack &amp; Data Dictionary</a>
+          <a class="btn btn-secondary" href="#pilot">4-Week Paid Pilot ($3,000)</a>
+        </div>
+        <div class="hero-meta">
+          <span>• Pilot coverage: 5 semiconductor issuers (NVDA, AMD, AVGO, TSM, ASML) &amp; U.S. BIS</span>
+          <span>• Automated EDGAR monitoring: 30 issuers · Parallel EN / ZH</span>
+        </div>
+      </div>
+
+      <!-- Interactive Static Point-in-Time Demo -->
+      <div class="terminal" aria-label="Interactive Point-in-Time Preview">
+        <div class="term-head">
+          <span class="term-title mono">INTERACTIVE DISCLOSURE-DATE SAMPLE</span>
+          <div class="term-pills">
+            <button class="term-pill active" data-snap="2025-05-01">as_of=2025-05-01</button>
+            <button class="term-pill" data-snap="2025-06-01">as_of=2025-06-01</button>
+            <button class="term-pill" data-snap="latest">as_of=2026-12-22</button>
+          </div>
+        </div>
+        <div class="term-url mono" id="term-url">GET /v1/events?as_of=2025-05-01&amp;policy_relevant_only=true</div>
+        <div class="term-body" id="term-body"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="metrics">
+    <div class="container metrics-grid">
+      <div>
+        <div class="metric-val mono">Dec 2024 – Dec 2026</div>
+        <div class="metric-lbl">Curated historical seed (89 events / 101 revisions)</div>
+      </div>
+      <div>
+        <div class="metric-val">Disclosure-Date Replay</div>
+        <div class="metric-lbl">Amounts, policy links &amp; review status cut off together</div>
+      </div>
+      <div>
+        <div class="metric-val">Daily Update Pipeline</div>
+        <div class="metric-lbl">Automated post-close capture + analyst verification workflow</div>
+      </div>
+      <div>
+        <div class="metric-val">Public Sources Only</div>
+        <div class="metric-lbl">No MNPI · No consumer PII · Primary source links</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="differentiation">
+    <div class="container">
+      <div class="sec-eyebrow">Why SignalMetria</div>
+      <h2 class="sec-title">Built for the non-standard events terminals miss and raw LLMs corrupt.</h2>
+      <p class="sec-lead">
+        Standard terminals normalize headline revenue guidance and quarterly CapEx, while ad-hoc LLM extraction
+        overwrites historical estimates or leaks post-event knowledge. SignalMetria enforces institutional data hygiene.
+      </p>
+
+      <div class="grid-3">
+        <div class="card">
+          <h3>Append-Only Revision Lineage</h3>
+          <p>
+            Historical values are never overwritten. Estimates, actuals, reversals, and rule suspensions append as
+            immutable revisions (<span class="mono">rev_01 → rev_02 → rev_03</span>) with auto-computed deltas.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Historical Replay by Public Disclosure Date</h3>
+          <p>
+            Querying <span class="mono">?as_of=YYYY-MM-DD</span> returns only revisions disclosed on or before the
+            cutoff, hides later policy links (<span class="mono">established_date</span>), and rolls back later review
+            approvals (<span class="mono">reviewed_at</span>).
+          </p>
+        </div>
+        <div class="card">
+          <h3>Explicit Audit &amp; Uncertainty Guardrails</h3>
+          <p>
+            Native currencies (<span class="mono">USD/EUR/TWD</span>) are preserved, every record cites an exact filing
+            locator, and unconfirmed rule references remain labeled <span class="mono">UNCONFIRMED</span> rather than
+            inferred.
+          </p>
+        </div>
+      </div>
+
+      <div style="margin-top: 28px;" class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Event ID</th>
+              <th>Entity</th>
+              <th>Tracked Revision Chain (Illustrative Curated Examples)</th>
+              <th>Audit Anchor</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono"><strong>E06</strong></td>
+              <td><span class="tag tag-indigo">NVDA</span></td>
+              <td>
+                <strong>2025-04-15 (rev_01):</strong> Up to USD 5.5B H20 license charge estimate (notice Apr 9 &amp; Apr 14) →
+                <strong>2025-05-28 (rev_02):</strong> USD 4.5B realized charge (<span class="mono">Δ -1,000M USD</span>).
+                Followed by structured China DC compute assumptions across FY26–FY27 guidance.
+              </td>
+              <td class="mono">8-K Item 8.01 · Q1 FY26 PR</td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>E12</strong></td>
+              <td><span class="tag tag-indigo">AMD</span></td>
+              <td>
+                <strong>2025-04-16 (rev_01):</strong> Up to USD 800M MI308 charge estimate →
+                <strong>2025-08-05 (rev_02):</strong> USD 800M Q2 realized →
+                <strong>2026-02-03 (rev_03):</strong> USD 360M Q4 reversal; net FY25 charge USD 440M (<span class="mono">Δ -360M</span>).
+              </td>
+              <td class="mono">8-K Item 8.01 · Q2/Q4 FY25 PR</td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>E30 / E42</strong></td>
+              <td><span class="tag">BIS</span></td>
+              <td>
+                Tracks Federal Register rules from publication &amp; delayed compliance dates through
+                non-enforcement notices (AI Diffusion <span class="mono">2025-00636</span>) and one-year suspensions &amp; extensions
+                (Affiliates Rule <span class="mono">2025-19001</span> → <span class="mono">2025-19846</span>).
+              </td>
+              <td class="mono">Federal Register · BIS News</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-subtle" id="coverage">
+    <div class="container">
+      <div class="sec-eyebrow">Coverage &amp; Pipeline</div>
+      <h2 class="sec-title">Focused core curation backed by a 30-leader automated monitoring pipeline.</h2>
+      <p class="sec-lead">
+        We prioritize depth, accuracy, and verifiable audit chains on the highest-impact semiconductor chokepoints
+        before scaling coverage across global exchanges.
+      </p>
+
+      <div class="grid-2">
+        <div class="card">
+          <span class="tag tag-green">PILOT COVERAGE (CURATED CORE)</span>
+          <h3>5 Semiconductor Issuers &amp; U.S. BIS</h3>
+          <p style="margin-bottom: 14px;">
+            Curated historical seed (Dec 2024 – Dec 2026) with four-axis regulatory timelines, China/tariff guidance
+            assumption tagging, revision chains, and ongoing pilot curation across:
+          </p>
+          <div>
+            <span class="tag tag-indigo mono">U.S. BIS (Federal Register &amp; News)</span>
+            <span class="tag tag-indigo mono">NVDA</span>
+            <span class="tag tag-indigo mono">AMD</span>
+            <span class="tag tag-indigo mono">AVGO</span>
+            <span class="tag tag-indigo mono">TSM</span>
+            <span class="tag tag-indigo mono">ASML</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <span class="tag tag-indigo">AUTOMATED EDGAR MONITORING (30 ISSUERS)</span>
+          <h3>Semiconductor Supply Chain Watchlist</h3>
+          <p style="margin-bottom: 14px;">
+            Automated post-close SEC EDGAR monitoring pipeline active across 30 global semiconductor leaders (available
+            for custom post-pilot expansion):
+          </p>
+          <div>
+            <span class="tag mono">QCOM</span><span class="tag mono">MRVL</span><span class="tag mono">ARM</span>
+            <span class="tag mono">INTC</span><span class="tag mono">MU</span><span class="tag mono">TXN</span>
+            <span class="tag mono">ADI</span><span class="tag mono">NXPI</span><span class="tag mono">STM</span>
+            <span class="tag mono">GFS</span><span class="tag mono">UMC</span><span class="tag mono">ASX</span>
+            <span class="tag mono">AMKR</span><span class="tag mono">AMAT</span><span class="tag mono">LRCX</span>
+            <span class="tag mono">KLAC</span><span class="tag mono">TER</span><span class="tag mono">ENTG</span>
+            <span class="tag mono">MKSI</span><span class="tag mono">SNPS</span><span class="tag mono">CDNS</span>
+            <span class="tag">Tier 2 Roadmap: Japan EDINET · Taiwan MOPS · Korea DART</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="delivery">
+    <div class="container">
+      <div class="sec-eyebrow">Delivery &amp; Compliance</div>
+      <h2 class="sec-title">Engineered for institutional due diligence and frictionless ingestion.</h2>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Pilot Delivery &amp; Schema Standards</h3>
+          <ul class="check-list">
+            <li><span class="check-icon">✓</span><span><strong>Flat &amp; Warehouse Ready (Pilot Default):</strong> Daily change log plus Excel-ready CSV, JSONL, SQLite, and PostgreSQL DDL schemas.</span></li>
+            <li><span class="check-icon">✓</span><span><strong>OpenAPI 3.1.0 Specification:</strong> Cursor-based <span class="mono">/v1/stream?since_seq=N</span>, disclosure-date replay <span class="mono">/v1/events?as_of=...</span>, and <span class="mono">/v1/policies/graph</span> (hosted API / webhooks scoped post-pilot).</span></li>
+            <li><span class="check-icon">✓</span><span><strong>Fail-Closed Schema Gate:</strong> Records are validated against JSON Schema Draft 2020-12 prior to publication; missing validators block writes.</span></li>
+            <li><span class="check-icon">✓</span><span><strong>Honest Provenance Tags:</strong> Historical curated seeds carry <span class="mono">ingestion_mode: BACKFILL</span>; live captured events track capture and review timestamps separately.</span></li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>Provenance &amp; Legal Guardrails</h3>
+          <ul class="check-list">
+            <li><span class="check-icon">✓</span><span><strong>Public Sources Only (No MNPI · No Consumer PII):</strong> Sourced strictly from U.S. Federal Register, BIS official notices, SEC EDGAR filings, and official issuer IR publications (e.g., TSMC IR transcripts). Named executives appear solely in their public corporate governance capacity.</span></li>
+            <li><span class="check-icon">✓</span><span><strong>Clean Copyright Boundaries:</strong> U.S. government-authored BIS rules fall under <span class="mono">17 U.S.C. § 105</span>; for issuer-authored SEC filings and IR documents, SignalMetria delivers structured facts, financial metrics, concise original summaries, and outbound official URLs—not bulk verbatim text mirroring.</span></li>
+            <li><span class="check-icon">✓</span><span><strong>Respectful Primary Access:</strong> Official APIs adhering to SEC Fair Access (&lt;= 10 req/s with corporate User-Agent); no anti-bot bypass; no unlicensed newswire RSS feeds.</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-subtle" id="pilot">
+    <div class="container">
+      <div class="cta-box">
+        <div>
+          <div class="sec-eyebrow" style="color: #a5b4fc;">Institutional Evaluation</div>
+          <h2>Validate SignalMetria on your own desk workflow in 4 weeks.</h2>
+          <p>
+            Receive the curated historical sample (Dec 2024 – Dec 2026) plus four weeks of reviewed updates
+            across NVDA, AMD, AVGO, TSM, ASML, and U.S. BIS. The daily change log shows what changed, when it was
+            disclosed, whether it is an estimate or actual, and where to verify it in the primary filing.
+          </p>
+          <a class="btn btn-primary" href="mailto:huijia@signalmetria.com?subject=SignalMetria%204-Week%20Pilot%20%26%20Sample%20Request">Contact huijia@signalmetria.com</a>
+        </div>
+
+        <div class="cta-price-card">
+          <div class="mono" style="font-size: 12px; color: #a5b4fc; font-weight: 700;">4-WEEK PAID PILOT</div>
+          <div class="price-num mono" style="margin-top: 6px;">$3,000</div>
+          <div class="price-sub">Fixed 4-week evaluation · Annual team licensing scoped post-pilot</div>
+          <ul class="check-list" style="margin-top: 0;">
+            <li style="color: #cbd5e1;"><span class="check-icon">✓</span><span>Curated history (Dec 2024 – Dec 2026) + 4 weeks ongoing updates</span></li>
+            <li style="color: #cbd5e1;"><span class="check-icon">✓</span><span>CSV, JSONL, daily change log, Data Dictionary &amp; DDQ Memo</span></li>
+            <li style="color: #cbd5e1;"><span class="check-icon">✓</span><span>Benchmark against your desk's existing terminal/AI workflow</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container footer-inner">
+      <div><strong>SignalMetria</strong> · © 2026 SignalMetria. Informational data product only; not investment or legal advice.</div>
+      <div>
+        <a href="mailto:huijia@signalmetria.com">huijia@signalmetria.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const SNAPSHOTS = {
+      "2025-05-01": {
+        url: "GET /v1/events?as_of=2025-05-01&policy_relevant_only=true",
+        cards: [
+          {
+            id: "E06 · NVDA · rev_01",
+            badge: "INITIAL · 2025-04-15",
+            badgeCls: "sb-amber",
+            val: "Up to USD 5,500 million (H20 license charge estimate)",
+            note: "Notified Apr 9 & Apr 14 · Specific BIS rule reference: UNCONFIRMED",
+            lock: "Disclosure-date snapshot as of 2025-05-01 (no later events shown)"
+          },
+          {
+            id: "E12 · AMD · rev_01",
+            badge: "INITIAL · 2025-04-16",
+            badgeCls: "sb-amber",
+            val: "Up to USD 800 million (MI308 license charge estimate)",
+            note: "Initial assessment Apr 15 · Source: Form 8-K Item 8.01",
+            lock: ""
+          },
+          {
+            id: "E30 · BIS · rev_01",
+            badge: "INITIAL · 2025-01-15",
+            badgeCls: "sb-slate",
+            val: "AI Diffusion Rule (FR 2025-00636) · Effective Jan 13, 2025",
+            note: "policy_links: []",
+            lock: ""
+          }
+        ]
+      },
+      "2025-06-01": {
+        url: "GET /v1/events?as_of=2025-06-01&policy_relevant_only=true",
+        cards: [
+          {
+            id: "E06 · NVDA · rev_02",
+            badge: "ACTUAL_REPORTED · 2025-05-28",
+            badgeCls: "sb-green",
+            val: "USD 4,500 million realized charge (Delta: -1,000M vs. upper bound)",
+            note: "Q1 FY26 earnings release · E03 Q2 guidance reflects estimated H20 revenue loss",
+            lock: ""
+          },
+          {
+            id: "E12 · AMD · rev_01",
+            badge: "INITIAL · 2025-04-16",
+            badgeCls: "sb-amber",
+            val: "Up to USD 800 million (MI308 license charge estimate)",
+            note: "Active revision as of 2025-06-01 · Source: Form 8-K Item 8.01",
+            lock: ""
+          },
+          {
+            id: "E30 · BIS · rev_02",
+            badge: "NON_ENFORCEMENT_NOTICE · 2025-05-13",
+            badgeCls: "sb-green",
+            val: "Commerce announced non-enforcement & planned rescission",
+            note: "policy_links: [lnk_e31_e30_nonenforcement · EXPLICITLY_CITED · established 2025-05-13]",
+            lock: ""
+          }
+        ]
+      },
+      "latest": {
+        url: "GET /v1/events?as_of=2026-12-22&policy_relevant_only=true",
+        cards: [
+          {
+            id: "E06 · NVDA · rev_03 (3 revisions)",
+            badge: "REVERSAL · 2025-08-27",
+            badgeCls: "sb-green",
+            val: "USD 180 million Q2 H20 reserve release",
+            note: "USD 4,500M Q1 charge less USD 180M Q2 release · USD 4,320M calculated subtotal",
+            lock: ""
+          },
+          {
+            id: "E12 · AMD · rev_03 (3 revisions)",
+            badge: "REVERSAL · 2026-02-03",
+            badgeCls: "sb-green",
+            val: "-USD 360M Q4 reversal · Net FY2025 charge USD 440M",
+            note: "Up to 800M → 800M Q2 actual → -360M reversal · E60 includes ~$100M China MI308 sales",
+            lock: ""
+          },
+          {
+            id: "E42 · BIS · rev_03 (3 revisions)",
+            badge: "SUSPENSION · 2026-11-09",
+            badgeCls: "sb-green",
+            val: "Affiliates Rule (2025-19001) suspension extended to Jan 10, 2027 (2026-22793)",
+            note: "Nov 2025 1-year suspension (2025-19846) → Nov 2026 extension (2026-22793)",
+            lock: ""
+          }
+        ]
+      }
+    };
+
+    function renderSnapshot(key) {
+      const s = SNAPSHOTS[key];
+      document.getElementById("term-url").textContent = s.url;
+      document.getElementById("term-body").innerHTML = s.cards.map((c) => `
+        <div class="snap-card">
+          <div class="snap-top">
+            <span class="snap-id mono">${c.id}</span>
+            <span class="snap-badge ${c.badgeCls}">${c.badge}</span>
+          </div>
+          <div class="snap-val">${c.val}</div>
+          <div class="snap-note">${c.note}</div>
+          ${c.lock ? `<div class="snap-lock mono">🔒 ${c.lock}</div>` : ""}
+        </div>
+      `).join("");
+    }
+
+    document.querySelectorAll(".term-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".term-pill").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderSnapshot(btn.dataset.snap);
+      });
+    });
+
+    renderSnapshot("2025-05-01");
+  </script>
+</body>
+</html>
